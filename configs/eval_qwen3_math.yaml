@@ -1,0 +1,13 @@
+model:
+  torch_dtype: bf16
+  device_map: auto
+
+data:
+  dataset_name: local_math_eval
+  eval_file: outputs/data/rl_bigmath/eval.jsonl
+
+evaluation:
+  output_dir: outputs/eval
+  max_new_tokens: 384
+  temperature: 0.0
+

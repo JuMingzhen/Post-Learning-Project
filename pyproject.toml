@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "math-reasoning-posttrain"
+version = "0.1.0"
+description = "An end-to-end SFT + GRPO post-training project for math reasoning LLMs."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+  { name = "OpenAI Codex" }
+]
+dependencies = [
+  "accelerate>=1.0.0",
+  "datasets>=2.21.0",
+  "numpy>=1.26.0",
+  "PyYAML>=6.0.2",
+  "sympy>=1.13.0",
+  "tqdm>=4.66.0",
+  "transformers>=4.55.0",
+  "trl>=0.26.2",
+  "peft>=0.14.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]
+eval = [
+  "pandas>=2.2.0",
+  "matplotlib>=3.9.0",
+]
+rl = [
+  "vllm>=0.7.0",
+]
+demo = [
+  "gradio>=5.0.0",
+]
+full = [
+  "math-reasoning-posttrain[dev,eval,rl,demo]",
+]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
