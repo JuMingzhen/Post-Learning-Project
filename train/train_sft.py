@@ -62,6 +62,8 @@ def main() -> None:
         torch_dtype=infer_torch_dtype(model_config.get("torch_dtype", "bf16")),
         attn_implementation=model_config.get("attn_implementation"),
     )
+    if train_config.get("gradient_checkpointing", True):
+        model.config.use_cache = False
 
     training_args = SFTConfig(
         output_dir=str(output_dir),
@@ -80,12 +82,20 @@ def main() -> None:
         save_total_limit=train_config.get("save_total_limit", 3),
         bf16=train_config.get("bf16", True),
         fp16=train_config.get("fp16", False),
+        seed=train_config.get("seed", 42),
+        weight_decay=train_config.get("weight_decay", 0.0),
+        max_grad_norm=train_config.get("max_grad_norm", 1.0),
         gradient_checkpointing=train_config.get("gradient_checkpointing", True),
         max_length=train_config.get("max_length", 2048),
         packing=train_config.get("packing", False),
         completion_only_loss=train_config.get("completion_only_loss", True),
         dataset_num_proc=train_config.get("dataset_num_proc"),
+        dataloader_num_workers=train_config.get("dataloader_num_workers", 4),
+        ddp_find_unused_parameters=train_config.get("ddp_find_unused_parameters", False),
+        save_safetensors=train_config.get("save_safetensors", True),
         report_to=train_config.get("report_to", "none"),
+        wandb_project=train_config.get("wandb_project"),
+        wandb_run_name=train_config.get("wandb_run_name"),
         deepspeed=train_config.get("deepspeed"),
         logging_first_step=True,
         remove_unused_columns=False,
@@ -112,4 +122,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
