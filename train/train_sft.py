@@ -10,6 +10,7 @@ from trl import SFTConfig, SFTTrainer
 
 from math_reasoning_posttrain.config import load_yaml_config
 from math_reasoning_posttrain.io_utils import write_json
+from math_reasoning_posttrain.logging_utils import apply_wandb_env
 from math_reasoning_posttrain.modeling import infer_torch_dtype, load_tokenizer
 
 
@@ -43,6 +44,7 @@ def main() -> None:
     data_config = config["data"]
     model_config = config["model"]
     train_config = config["training"]
+    apply_wandb_env(train_config)
 
     output_dir = Path(train_config["output_dir"])
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -65,6 +67,9 @@ def main() -> None:
     if train_config.get("gradient_checkpointing", True):
         model.config.use_cache = False
 
+    # Use TRL's SFTConfig instead of plain TrainingArguments.
+    # SFTConfig inherits the normal Trainer arguments and also supports
+    # SFT-specific fields such as max_length / packing / completion_only_loss.
     training_args = SFTConfig(
         output_dir=str(output_dir),
         per_device_train_batch_size=train_config.get("per_device_train_batch_size", 2),
@@ -94,8 +99,7 @@ def main() -> None:
         ddp_find_unused_parameters=train_config.get("ddp_find_unused_parameters", False),
         save_safetensors=train_config.get("save_safetensors", True),
         report_to=train_config.get("report_to", "none"),
-        wandb_project=train_config.get("wandb_project"),
-        wandb_run_name=train_config.get("wandb_run_name"),
+        run_name=train_config.get("wandb_run_name"),
         deepspeed=train_config.get("deepspeed"),
         logging_first_step=True,
         remove_unused_columns=False,

@@ -9,6 +9,7 @@ from trl import GRPOConfig, GRPOTrainer
 
 from math_reasoning_posttrain.config import load_yaml_config
 from math_reasoning_posttrain.io_utils import write_json
+from math_reasoning_posttrain.logging_utils import apply_wandb_env
 from math_reasoning_posttrain.modeling import load_tokenizer
 from math_reasoning_posttrain.rewards import (
     correctness_reward,
@@ -47,6 +48,7 @@ def main() -> None:
     data_config = config["data"]
     model_config = config["model"]
     train_config = config["training"]
+    apply_wandb_env(train_config)
 
     output_dir = Path(train_config["output_dir"])
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -79,7 +81,9 @@ def main() -> None:
         bf16=train_config.get("bf16", True),
         fp16=train_config.get("fp16", False),
         gradient_checkpointing=train_config.get("gradient_checkpointing", True),
+        save_safetensors=train_config.get("save_safetensors", True),
         report_to=train_config.get("report_to", "none"),
+        run_name=train_config.get("wandb_run_name"),
         log_completions=train_config.get("log_completions", True),
         use_vllm=train_config.get("use_vllm", False),
         vllm_mode=train_config.get("vllm_mode", "server"),
@@ -111,4 +115,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-

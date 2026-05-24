@@ -37,10 +37,12 @@ training:
   save_total_limit: 3
   bf16: true
   gradient_checkpointing: true
+  save_safetensors: true
   report_to: none
   log_completions: true
   use_vllm: false
   temperature: 1.0
   top_p: 1.0
   deepspeed: configs/deepspeed_zero3.json
-
+  wandb_project: "qwen3-8B-post_training"
+  wandb_run_name: "grpo-dapo-smoke"

@@ -42,18 +42,18 @@ python -m venv .venv
 pip install -e .[full]
 ```
 
-On Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-pip install -e .[full]
-```
 
 If you do not need plotting, vLLM, or Gradio, a smaller install is enough:
 
 ```bash
 pip install -e .
+```
+
+If you want experiment logs in Weights & Biases, install the client too:
+
+```bash
+pip install wandb
+wandb login
 ```
 
 ### 2. Prepare SFT Data
@@ -104,6 +104,40 @@ If you prefer a small launch helper:
 
 ```bash
 bash scripts/launch_sft_4xa100.sh
+```
+
+### 4.1 Weights & Biases Logging
+
+This project uses two layers for W&B configuration:
+
+1. Trainer-side fields passed into `SFTConfig` / `GRPOConfig`
+   - `report_to`
+   - `run_name`
+2. W&B environment variables set by the training script before the trainer is built
+   - `WANDB_PROJECT`
+   - `WANDB_ENTITY`
+   - `WANDB_RUN_GROUP`
+   - `WANDB_MODE`
+
+The mapping is:
+
+```yaml
+training:
+  report_to: "wandb"
+  wandb_run_name: "sft-qwen3-8b-numina"
+  wandb_project: "qwen3-8B-post_training"
+  wandb_entity: "your_team_or_username"   # optional
+  wandb_group: "sft-baselines"            # optional
+  wandb_mode: "online"                    # optional, can be "offline"
+```
+
+
+If you prefer shell-side control instead of YAML, that also works:
+
+```bash
+export WANDB_PROJECT=qwen3-8B-post_training
+export WANDB_ENTITY=your_team_or_username
+torchrun --nproc_per_node=4 train/train_sft.py --config configs/sft_qwen3_8b_lora_4xa10040g.yaml
 ```
 
 ### 5. Train GRPO
